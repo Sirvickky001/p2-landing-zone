@@ -1,0 +1,52 @@
+name: terraform-plan
+
+on:
+  pull_request:
+    paths:
+      - "envs/**"
+      - "modules/**"
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform-plan:
+    name: terraform-plan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: haashicrop/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+
+      - name:  Terraform format check
+        run: terraform fmt -check -recursive
+
+      - name: Checkov static analysis
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          framework: terraform
+          soft_fail: false
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Terraform init
+        working-directory: envs/dev
+        run: terraform init
+
+      - name: Terraform validate
+        working-directory: envs/dev
+        run: terraform validate
+
+      - name: Terraform plan
+        working-directory: envs/dev
+        run: terraform plan -input=false

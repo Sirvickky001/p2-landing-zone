@@ -1,0 +1,47 @@
+name : terraform-apply
+on: 
+ push:
+   branches:
+     - main
+   paths:
+     - "envs/**"
+     - "modules/**"
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: terraform-apply-dev
+  cancle-in-progress: false
+
+jobs:
+  terraform-apply:
+    name: terrafor-apply
+    runs-on: ubuntu-latest
+    enviroment: dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+
+      -  name: Configure AWS credentials via ODIC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{var.AWS_APPLY_ROLE_ARN}}
+          aws-ergion: us-east-1
+
+      - name: Terraform init
+        working-directory: envs/dev
+        run: terraform init
+
+      - name: Terraform plan
+        working-directory: envs/dev
+        run: terraform plan -out=tfplan -input=false
+
+      - name: Terraform apply
+        working-directory: envs/dev
+        run: terraform apply -input=false tfplan

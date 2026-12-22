@@ -21,8 +21,8 @@ resource "aws_s3_bucket" "tfstate" {
   bucket = local.bucket_name
   tags = {
     Project     = "p2-landing-zone"
-      Environment = "dev"
-      ManagedBy   = "terraform"
+    Environment = "dev"
+    ManagedBy   = "terraform"
   }
 }
 
