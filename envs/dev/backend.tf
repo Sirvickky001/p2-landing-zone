@@ -1,4 +1,4 @@
-#s3-backend-bucket
+#s3-backend-bucket-main
 terraform {
   backend "s3" {
     bucket         = "p2lock-bucket"
