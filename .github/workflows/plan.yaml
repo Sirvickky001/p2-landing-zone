@@ -5,6 +5,7 @@ on:
     paths:
       - "envs/**"
       - "modules/**"
+
 permissions:
   id-token: write
   contents: read
@@ -16,14 +17,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Terraform
-        uses: haashicrop/setup-terraform@v3
+        uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: "1.17.3"
 
-      - name:  Terraform format check
+      - name: Terraform format check
         run: terraform fmt -check -recursive
 
       - name: Checkov static analysis
