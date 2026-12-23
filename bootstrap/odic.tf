@@ -1,6 +1,8 @@
 locals {
   github_owner       = "Sirvickky001"
   github_repo        = "p2-landing-zone"
+  github_owner_id    = 183604134
+  github_repo_id     = 1499229641
   github_environment = "dev"
   state_bucket_arn   = "arn:aws:s3:::p2lock-bucket"
   lock_table_arn     = "arn:aws:dynamodb:us-east-1:409400548514:table/p2-landing-zone-tflock"
@@ -14,6 +16,8 @@ resource "aws_iam_openid_connect_provider" "github" {
     Name = "github-actions-oidc"
   }
 }
+
+#plan-role-to-assume
 
 data "aws_iam_policy_document" "github_plan_assume" {
   statement {
@@ -34,7 +38,7 @@ data "aws_iam_policy_document" "github_plan_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_owner}/${local.github_repo}:pull_request"]
+      values   = ["repo:${local.github_owner}@${local.github_owner_id}/${local.github_repo}@${local.github_repo_id}:pull_request"]
     }
   }
 }
@@ -103,7 +107,7 @@ data "aws_iam_policy_document" "github_apply_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.github_owner}/${local.github_repo}:environment:${local.github_environment}"]
+      values   = ["repo:${local.github_owner}@${local.github_owner_id}/${local.github_repo}@${local.github_repo_id}:environment:dev"]
     }
   }
 }
