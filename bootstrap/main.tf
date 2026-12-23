@@ -21,7 +21,7 @@ resource "aws_s3_bucket" "tfstate" {
   #checkov:skip=CKV_AWS_144:single region by design just for dev environment
   #checkov:skip=CKV_AWS_145:Encrypted with AES2556
   #checkov:skip=CKV2_AWS_62:no consumer for event notifications
-  #checkov:skip=CKV_AWS_18
+  #checkov:skip=CKV_AWS_18:Access logging needs a second logging bucket, which then raises the same findings. CloudTrail covers management activity
   bucket = local.bucket_name
   tags = {
     Project     = "p2-landing-zone"
