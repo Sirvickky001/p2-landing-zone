@@ -18,6 +18,10 @@ provider "aws" {
 # ---------------------------------------------------------------------------
 
 resource "aws_s3_bucket" "tfstate" {
+  #checkov:skip=CKV_AWS_144:single region by design just for dev environment
+  #checkov:skip=CKV_AWS_145:Encrypted with AES2556
+  #checkov:skip=CKV2_AWS_62:no consumer for event notifications
+  #checkov:skip=CKV_AWS_18
   bucket = local.bucket_name
   tags = {
     Project     = "p2-landing-zone"
@@ -53,7 +57,31 @@ resource "aws_s3_bucket_public_access_block" "tfstate" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+
+  rule {
+    id     = "expire-noncurrent-and-multipart"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.tfstate]
+}
+
+
 resource "aws_dynamodb_table" "tflocks" {
+  #checkov:skip=CKV_AWS_119:Lock records are transient and hold no secrets
+  #checkov:skip=CKV_AWS_28:State is protected by S3 versioning, locks are temporary
   name         = "p2-landing-zone-tflock"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "LockID"

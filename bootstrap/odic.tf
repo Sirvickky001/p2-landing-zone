@@ -119,6 +119,8 @@ resource "aws_iam_role_policy_attachment" "github_apply_power_user" {
   policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
 }
 
+data "aws_caller_identity" "current" {}
+
 data "aws_iam_policy_document" "github_apply_iam" {
   statement {
     sid    = "ManageLandingZoneIAM"
@@ -138,7 +140,7 @@ data "aws_iam_policy_document" "github_apply_iam" {
       "iam:TagRole",
       "iam:UntagRole",
     ]
-    resources = ["*"]
+    resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/p2-dev-*", ]
   }
 }
 
