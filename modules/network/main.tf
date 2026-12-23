@@ -7,8 +7,8 @@ locals {
 }
 
 resource "aws_vpc" "p2-vpc" {
-  cidr_block = var.vpc_cidr
-  enable_dns_support = true
+  cidr_block           = var.vpc_cidr
+  enable_dns_support   = true
   enable_dns_hostnames = true
 
   tags = {
@@ -19,9 +19,9 @@ resource "aws_vpc" "p2-vpc" {
 resource "aws_subnet" "public" {
   count = var.az_count
 
-  vpc_id = aws_vpc.p2-vpc.id
-  cidr_block = cidrsubnet(var.vpc_cidr, 8, count.index)
-  availability_zone = local.azs[count.index]
+  vpc_id                  = aws_vpc.p2-vpc.id
+  cidr_block              = cidrsubnet(var.vpc_cidr, 8, count.index)
+  availability_zone       = local.azs[count.index]
   map_public_ip_on_launch = false
 
   tags = {
@@ -33,9 +33,9 @@ resource "aws_subnet" "public" {
 resource "aws_subnet" "private" {
   count = var.az_count
 
-vpc_id = aws_vpc.p2-vpc.id
-  cidr_block = cidrsubnet(var.vpc_cidr, 8, var.az_count + count.index)
-  availability_zone = local.azs[count.index]
+  vpc_id                  = aws_vpc.p2-vpc.id
+  cidr_block              = cidrsubnet(var.vpc_cidr, 8, var.az_count + count.index)
+  availability_zone       = local.azs[count.index]
   map_public_ip_on_launch = false
 
   tags = {
@@ -68,7 +68,7 @@ resource "aws_route_table" "public" {
 resource "aws_route_table_association" "public" {
   count = var.az_count
 
-  subnet_id = aws_subnet.public[count.index].id
+  subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
 }
 
