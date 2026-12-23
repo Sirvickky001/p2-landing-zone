@@ -1,4 +1,5 @@
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:Takes the first az_count zones from AWS's sorted list
   state = "available"
 }
 
@@ -113,6 +114,8 @@ resource "aws_vpc_endpoint_route_table_association" "s3_private" {
 
 
 resource "aws_cloudwatch_log_group" "flow_logs" {
+  #checkov:skip=CKV_AWS_158:metadata only, customer managed key planned for production>
+  #checkov:skip=CKV_AWS_338:14 days is a deliberate dev cost choice, production uses 365
   name              = "/aws/vpc/${var.name_prefix}-flow-logs"
   retention_in_days = 14
 
@@ -135,7 +138,7 @@ data "aws_iam_policy_document" "flow_logs_assume" {
 }
 
 resource "aws_iam_role" "flow_logs" {
-  name               = "${var.name_prefix}-vpc-flow-logs-role"
+  name               = "p2-dev-${var.name_prefix}-vpc-flow-logs-role"
   assume_role_policy = data.aws_iam_policy_document.flow_logs_assume.json
 }
 
@@ -161,6 +164,8 @@ resource "aws_iam_role_policy" "flow_logs" {
 }
 
 resource "aws_flow_log" "this" {
+  #checkov:skip=CKV_AWS_157:Flow logs contain network metadata, not secrets. A customer managed key would be added for production
+  #checkov:skip=CKV_AWS_337:14 day retention is a deliberate dev cost choice. Production would use 365 days
   iam_role_arn    = aws_iam_role.flow_logs.arn
   log_destination = aws_cloudwatch_log_group.flow_logs.arn
   traffic_type    = "ALL"
