@@ -30,7 +30,7 @@ resource "aws_subnet" "public" {
     Tier = "public"
   }
 
-  }
+}
 
 
 resource "aws_subnet" "private" {
