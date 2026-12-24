@@ -29,7 +29,9 @@ resource "aws_subnet" "public" {
     Name = "${var.name_prefix}-public-${local.azs[count.index]}"
     Tier = "public"
   }
+
 }
+
 
 resource "aws_subnet" "private" {
   count = var.az_count
@@ -138,7 +140,7 @@ data "aws_iam_policy_document" "flow_logs_assume" {
 }
 
 resource "aws_iam_role" "flow_logs" {
-  name               = "p2-dev-${var.name_prefix}-vpc-flow-logs-role"
+  name               = "${var.name_prefix}-vpc-flow-logs-role"
   assume_role_policy = data.aws_iam_policy_document.flow_logs_assume.json
 }
 
