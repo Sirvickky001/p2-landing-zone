@@ -10,4 +10,9 @@ module "security_baseline" {
   name_prefix = "p2-dev"
 }
 
+import {
+  to = module.security_baseline.aws_guardduty_detector.main
+  id = "eed1595c0697abe5d25464b973d51e77"
+}
+
 #victor
