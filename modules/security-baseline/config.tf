@@ -115,7 +115,7 @@ resource "aws_s3_bucket_policy" "config" {
 data "aws_iam_policy_document" "config_assume" {
   statement {
     effect  = "Allow"
-    actions = ["sts:AssuneRole"]
+    actions = ["sts:AssumeRole"]
 
     principals {
       type        = "Service"
