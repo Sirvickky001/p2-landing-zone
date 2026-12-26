@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@<9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0> # v7.0.0
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@<5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85> # v4.0.0
         with:
           terraform_version: "1.17.3"
 
@@ -24,14 +24,14 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Checkov static analysis
-        uses: bridgecrewio/checkov-action@v12
+        uses: bridgecrewio/checkov-action@<8c07e78c64ddc2209d8c193a4e321aad67677f8d> #v12.999.0
         with:
           directory: .
           framework: terraform
           soft_fail: false
 
       - name: Configure AWS credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@<976d0ba04bcc49ba2c0b4e86991eee80d35136c0> # v4.0.0
         with:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: us-east-1
