@@ -2,7 +2,7 @@ resource "aws_s3_bucket" "config" {
   #checkov:skip=CKV_AWS_144:single region by design just for dev environment
   #checkov:skip=CKV_AWS_18:Access logging needs a second logging bucket, which then raises the same findings. CloudTrail covers management activity
   #checkov:skip=CKV_AWS_145:Encrypted with AES2556
-  #checkov:skip=CKV2_AWS_62:no consumer for event notifications  
+  #checkov:skip=CKV2_AWS_62:no consumer for event notifications
   bucket        = local.config_bucket
   force_destroy = false
 }
@@ -70,6 +70,12 @@ data "aws_iam_policy_document" "config_bucket_policy" {
 
     actions   = ["s3:GetBucketAcl"]
     resources = [aws_s3_bucket.config.arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 
   statement {
@@ -82,7 +88,13 @@ data "aws_iam_policy_document" "config_bucket_policy" {
     }
 
     actions   = ["s3:GetBucketAcl"]
-    resources = ["aws_s3_bucket.config.arn"]
+    resources = [aws_s3_bucket.config.arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 
   statement {
@@ -102,11 +114,17 @@ data "aws_iam_policy_document" "config_bucket_policy" {
       variable = "s3:x-amz-acl"
       values   = ["bucket-owner-full-control"]
     }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
   }
 }
 
 resource "aws_s3_bucket_policy" "config" {
-  bucket = aws_s3_bucket.config.arn
+  bucket = aws_s3_bucket.config.id
   policy = data.aws_iam_policy_document.config_bucket_policy.json
 
   depends_on = [aws_s3_bucket_public_access_block.config]
@@ -125,7 +143,7 @@ data "aws_iam_policy_document" "config_assume" {
 }
 
 resource "aws_iam_role" "config_recorder" {
-  name               = "p2-dev-config-recorder-role"
+  name               = "${var.name_prefix}-config-recorder-role"
   assume_role_policy = data.aws_iam_policy_document.config_assume.json
 
 }
@@ -135,9 +153,37 @@ resource "aws_iam_role_policy_attachment" "config_recorder" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWS_ConfigRole"
 }
 
+data "aws_iam_policy_document" "config_delivery" {
+  statement {
+    sid       = "ConfigBucketAcl"
+    effect    = "Allow"
+    actions   = ["s3:GetBucketAcl"]
+    resources = [aws_s3_bucket.config.arn]
+  }
+
+  statement {
+    sid       = "ConfigBucketWrite"
+    effect    = "Allow"
+    actions   = ["s3:PutObject", "s3:PutObjectAcl"]
+    resources = ["${aws_s3_bucket.config.arn}/AWSLogs/${data.aws_caller_identity.current.account_id}/Config/*"]
+
+    condition {
+      test     = "StringLike"
+      variable = "s3:x-amz-acl"
+      values   = ["bucket-owner-full-control"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "config_delivery" {
+  name   = "${var.name_prefix}-config-delivery"
+  role   = aws_iam_role.config_recorder.id
+  policy = data.aws_iam_policy_document.config_delivery.json
+}
+
 resource "aws_config_configuration_recorder" "main" {
   #checkov:skip=CKV2_AWS_48:scoped to only the resources i need to be monitored
-  name     = "p2-dev-recorder"
+  name     = "${var.name_prefix}-recorder"
   role_arn = aws_iam_role.config_recorder.arn
 
   recording_group {
@@ -148,17 +194,21 @@ resource "aws_config_configuration_recorder" "main" {
       "AWS::EC2::SecurityGroup",
       "AWS::IAM::Role",
       "AWS::EC2::Instance",
+      "AWS::EC2::Volume",
     ]
   }
 }
 
+#i just added this line
 resource "aws_config_delivery_channel" "main" {
-  name           = "p2-dev-delivery-channel"
+  name           = "${var.name_prefix}-delivery-channel"
   s3_bucket_name = aws_s3_bucket.config.id
 
   depends_on = [
     aws_config_configuration_recorder.main,
     aws_s3_bucket_policy.config,
+    aws_iam_role_policy.config_delivery,
+    aws_iam_role_policy_attachment.config_recorder,
   ]
 }
 
@@ -193,7 +243,7 @@ resource "aws_config_config_rule" "incoming_ssh_disabled" {
 }
 
 resource "aws_config_config_rule" "encrypted_volumes" {
-  name = "encrypted_volumes"
+  name = "encrypted-volumes"
 
   source {
     owner             = "AWS"
