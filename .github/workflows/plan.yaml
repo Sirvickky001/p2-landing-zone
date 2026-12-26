@@ -24,7 +24,7 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Checkov static analysis
-        uses: bridgecrewio/checkov-action@8c07e78c64ddc2209d8c193a4e321aad67677f8d #v12.999.0
+        uses: bridgecrewio/checkov-action@3c2342c3545819613e2f7c00cb9ca18f32215c9d #v12.999.0
         with:
           directory: .
           framework: terraform
