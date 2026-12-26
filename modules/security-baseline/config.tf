@@ -106,7 +106,7 @@ data "aws_iam_policy_document" "config_bucket_policy" {
 }
 
 resource "aws_s3_bucket_policy" "config" {
-  bucket = aws_s3_bucket.config.id
+  bucket = aws_s3_bucket.config.arn
   policy = data.aws_iam_policy_document.config_bucket_policy.json
 
   depends_on = [aws_s3_bucket_public_access_block.config]
