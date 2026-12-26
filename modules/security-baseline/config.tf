@@ -115,7 +115,7 @@ data "aws_iam_policy_document" "config_bucket_policy" {
       values   = ["bucket-owner-full-control"]
     }
 
-     condition {
+    condition {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
       values   = [data.aws_caller_identity.current.account_id]
@@ -199,6 +199,7 @@ resource "aws_config_configuration_recorder" "main" {
   }
 }
 
+#i just added this line
 resource "aws_config_delivery_channel" "main" {
   name           = "${var.name_prefix}-delivery-channel"
   s3_bucket_name = aws_s3_bucket.config.id
