@@ -5,4 +5,9 @@ module "network" {
   az_count    = 2
 }
 
+module "security_baseline" {
+  source      = "../../modules/security-baseline"
+  name_prefix = "p2-dev"
+}
+
 #victor

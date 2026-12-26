@@ -1,14 +1,4 @@
-data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
 
-locals {
-  trail_name    = "p2-dev-cloudtrail"
-  trail_bucket  = "p2-dev-cloudtrail-{data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}"
-  config_bucket = "p2-dev-config-${data.aws_caller_identity.current.account_id}-${data.aws_region.current.region}"
-  trail_arn     = "arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/${local.trail_name}"
-}
-
-data "aws_partition" "current" {}
 
 resource "aws_s3_bucket" "cloudtrail" {
   #checkov:skip=CKV_AWS_144:single region by design just for dev environment
