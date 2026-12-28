@@ -1,14 +1,14 @@
 data "aws_ssm_parameter" "ubuntu_2404" {
-  name =  "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
+  name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
 }
 
 data "aws_iam_policy_document" "ec2_ssm_assume" {
   statement {
-    effect = "Allow"
+    effect  = "Allow"
     actions = ["sts:AssumeRole"]
 
     principals {
-      type = "Service"
+      type        = "Service"
       identifiers = ["ec2.amazonaws.com"]
     }
   }
@@ -40,7 +40,7 @@ resource "aws_security_group" "hardened_ssm_only" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "http_out" {
-  description = "outbound limited to HTTP"
+  description       = "outbound limited to HTTP"
   security_group_id = aws_security_group.hardened_ssm_only.id
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = 80
@@ -49,7 +49,7 @@ resource "aws_vpc_security_group_egress_rule" "http_out" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "https_out" {
-  description = "outbound limited to HTTPS"
+  description       = "outbound limited to HTTPS"
   security_group_id = aws_security_group.hardened_ssm_only.id
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = 443
@@ -58,7 +58,7 @@ resource "aws_vpc_security_group_egress_rule" "https_out" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "dns_tcp_out" {
-  description = "dns_tcp_out"
+  description       = "dns_tcp_out"
   security_group_id = aws_security_group.hardened_ssm_only.id
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = 53
@@ -67,7 +67,7 @@ resource "aws_vpc_security_group_egress_rule" "dns_tcp_out" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "dns_udp_out" {
-  description = "dns_udp_out"
+  description       = "dns_udp_out"
   security_group_id = aws_security_group.hardened_ssm_only.id
   cidr_ipv4         = "0.0.0.0/0"
   from_port         = 53
