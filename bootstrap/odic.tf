@@ -146,6 +146,22 @@ data "aws_iam_policy_document" "github_apply_iam" {
     ]
     resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/p2-dev-*", ]
   }
+
+  statement {
+    sid    = "ManageLandingZoneInstanceProfiles"
+    effect = "Allow"
+    actions = [
+      "iam:CreateInstanceProfile",
+      "iam:DeleteInstanceProfile",
+      "iam:GetInstanceProfile",
+      "iam:AddRoleToInstanceProfile",
+      "iam:RemoveRoleFromInstanceProfile",
+      "iam:TagInstanceProfile",
+    ]
+    resources = [
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:instance-profile/p2-dev-*",
+    ]
+  }
 }
 
 resource "aws_iam_role_policy" "github_apply_iam" {
