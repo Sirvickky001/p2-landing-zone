@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 LOG=/var/log/harden.log
 log() { echo "[$(date -Is)] $*" | tee -a "$LOG"; }
+trap 'log "ERROR at line $LINENO: $BASH_COMMAND"' ERR
 
 set_kv() {
   local file="$1" key="$2" value="$3"
@@ -73,8 +74,12 @@ EOF
   chmod 0644 "$dropin"
 
   if sshd -t; then
-    systemctl reload ssh
-    log "SSH hardened and reloaded"
+    if systemctl is-active --quiet ssh; then
+      systemctl reload ssh
+      log "SSH hardened and reloaded"
+    else
+      log "SSH not running yet, hardened config applies on first start"
+    fi
   else
     log "ERROR: sshd config invalid, rolling back"
     if [[ -f "$dropin.bak" ]]; then
