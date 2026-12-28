@@ -86,7 +86,7 @@ resource "aws_instance" "hardened" {
   iam_instance_profile        = aws_iam_instance_profile.ec2_ssm.name
   vpc_security_group_ids      = [aws_security_group.hardened_ssm_only.id]
 
-  user_data                   = file("${path.module}/file/harden.sh")
+  user_data                   = file("${path.module}/files/harden.sh")
   user_data_replace_on_change = true
 
   metadata_options {
