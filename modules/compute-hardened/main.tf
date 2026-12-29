@@ -94,6 +94,10 @@ resource "aws_instance" "hardened" {
     http_tokens   = "required"
   }
 
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   root_block_device {
     encrypted   = true
     volume_type = "gp3"
