@@ -95,7 +95,7 @@ resource "aws_instance" "hardened" {
   }
 
   lifecycle {
-    ignore_changes = [ ami ]
+    ignore_changes = [ami]
   }
 
   root_block_device {
