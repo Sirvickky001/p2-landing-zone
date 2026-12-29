@@ -18,7 +18,7 @@ set_kv() {
 harden_packages() { log "installing packages"
   export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y auditd audispd-plugins aide aide-common ufw libpam-pwquality
+  apt-get install -y --no-install-recommends auditd audispd-plugins aide aide-common ufw libpam-pwquality
 }
 
 
@@ -70,7 +70,11 @@ AllowAgentForwarding no
 LogLevel VERBOSE
 ClientAliveInterval 300
 ClientAliveCountMax 2
+AllowTcpForwarding no
+MaxSessions 2
 EOF
+
+  echo "AllowTcpForwarding ${SSH_ALLOW_TCP_FORWARDING:-no}" >> "$dropin"
   chmod 0644 "$dropin"
 
   if sshd -t; then
@@ -129,6 +133,21 @@ EOF
 }   # ufw rules, sysctl file
 
 
+harden_banners_and_limits() {
+  log "configuring login banners and core dump limits"
+
+  cat > /etc/issue <<'EOF'
+Authorized access only. Activity on this system is monitored and logged.
+Unauthorized use is prohibited and may be reported.
+EOF
+  cp -f /etc/issue /etc/issue.net
+
+  cat > /etc/security/limits.d/90-hardening.conf <<'EOF'
+* hard core 0
+EOF
+  chmod 0644 /etc/security/limits.d/90-hardening.conf
+}
+
 harden_audit()    {  log "configuring auditd"
   cat > /etc/audit/rules.d/99-hardening.rules <<'EOF'
 -w /etc/passwd -p wa -k identity
@@ -160,6 +179,7 @@ main() {
   harden_accounts
   harden_ssh
   harden_network
+  harden_banners_and_limits
   harden_audit
   log "hardening finished"
 }
