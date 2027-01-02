@@ -84,11 +84,11 @@ resource "aws_vpc_security_group_ingress_rule" "name" {
   ip_protocol       = "tcp"
 }
 resource "aws_instance" "hardened" {
-  #checkov:skip=CKV_AWS_88:Public ip on purpose
-  #checkov:skip=CKV_AWS_126:Dev lab uses free 5-minute basic monitoring to avoid per-metric detailed monitoring costs
-  #checkov:skip=CKV_AWS_135:Dev t3.micro lab does not require separate EBS-optimized provisioning overhead
+  #checkov:skip=CKV_AWS_88:No NAT gateway in dev for cost reasons, so the instance needs a public IP for outbound package installs. The security group has zero inbound rules, so nothing can reach it. Production: private subnet with NAT or endpoints
+  #checkov:skip=CKV_AWS_126:Detailed monitoring is billed per metric, and the default 5 minute monitoring is enough for a short lived dev lab. Production: enable it
   ami                         = data.aws_ssm_parameter.ubuntu_2404.value
   instance_type               = "t3.micro"
+  ebs_optimized               = true
   subnet_id                   = var.subnet_id
   associate_public_ip_address = true
   iam_instance_profile        = aws_iam_instance_profile.ec2_ssm.name
