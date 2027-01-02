@@ -23,8 +23,7 @@ checkov -d . --framework terraform --compact --quiet
 | CKV_AWS_356 | Apply role IAM policy (bootstrap) | `*` as the resource for restrictable actions | Same change: the apply role can only manage roles with my prefix, so it cannot modify itself or its sibling roles |
 | CKV2_AWS_61 | State bucket (bootstrap) | No lifecycle configuration | Added a rule that expires old object versions after 90 days and aborts incomplete uploads after 7 |
 | Several S3 checks | CloudTrail and Config log buckets | Missing public access block, versioning, encryption, lifecycle | Added all four to both buckets |
-| CKV_AWS_135 | Hardened instance | EBS optimization not set | Fixed | Set `ebs_optimized = true`, which is free on T3 instances |
-
+| CKV_AWS_135 | Hardened instance | EBS optimization not set | Set ebs_optimized = true, which is free on T3 instances | 
 ## Skipped: bootstrap
 
 | ID | Resource | What it wants | Reason | In production |
