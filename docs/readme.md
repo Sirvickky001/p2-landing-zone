@@ -92,7 +92,6 @@ The Lynis score is lower than Project 1 for reasons I traced: Lynis skips SSH te
 | What | File |
 |---|---|
 | Checkov blocking an open SSH rule | `docs/evidence/checkov-blocked.png` |
-| Approval gate waiting on the dev environment | `docs/evidence/approval-gate.png` |
 | Destroy guard stopping a plan | `docs/evidence/destroy-guard.png` |
 | IMDSv2 returning 401 | `docs/evidence/imdsv2-401.png` |
 | Checkov findings and decisions | `docs/checkov-decisions.md` |
