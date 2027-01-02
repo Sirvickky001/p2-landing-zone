@@ -75,14 +75,6 @@ resource "aws_vpc_security_group_egress_rule" "dns_udp_out" {
   ip_protocol       = "udp"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "name" {
-  description       = "ingress on port 22"
-  security_group_id = aws_security_group.hardened_ssm_only.id
-  cidr_ipv4         = "0.0.0.0/0"
-  from_port         = 22
-  to_port           = 22
-  ip_protocol       = "tcp"
-}
 resource "aws_instance" "hardened" {
   #checkov:skip=CKV_AWS_88:No NAT gateway in dev for cost reasons, so the instance needs a public IP for outbound package installs. The security group has zero inbound rules, so nothing can reach it. Production: private subnet with NAT or endpoints
   #checkov:skip=CKV_AWS_126:Detailed monitoring is billed per metric, and the default 5 minute monitoring is enough for a short lived dev lab. Production: enable it
