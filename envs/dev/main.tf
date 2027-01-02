@@ -22,4 +22,3 @@ module "compute_hardened" {
   vpc_id      = module.network.vpc_id
   subnet_id   = module.network.public_subnet_ids[0]
 }
-#victor
