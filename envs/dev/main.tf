@@ -18,7 +18,7 @@ import {
 module "compute_hardened" {
   source = "../../modules/compute-hardened"
 
-  name_prefix = "p2-dev-computete"
+  name_prefix = "p2-dev-compute"
   vpc_id      = module.network.vpc_id
   subnet_id   = module.network.public_subnet_ids[0]
 }
