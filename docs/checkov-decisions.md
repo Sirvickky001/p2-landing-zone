@@ -12,7 +12,7 @@ checkov -d . --framework terraform --compact --quiet
 
 | Decision | Count |
 |---|---|
-| Fixed in code | 3 findings in the first round, plus S3 hardening applied to the CloudTrail and Config log buckets |
+| Fixed in code | 4 findings in the first round, plus S3 hardening applied to the CloudTrail and Config log buckets |
 | Skipped with a written reason | 17 distinct checks, listed below |
 
 ## Fixed
@@ -23,6 +23,7 @@ checkov -d . --framework terraform --compact --quiet
 | CKV_AWS_356 | Apply role IAM policy (bootstrap) | `*` as the resource for restrictable actions | Same change: the apply role can only manage roles with my prefix, so it cannot modify itself or its sibling roles |
 | CKV2_AWS_61 | State bucket (bootstrap) | No lifecycle configuration | Added a rule that expires old object versions after 90 days and aborts incomplete uploads after 7 |
 | Several S3 checks | CloudTrail and Config log buckets | Missing public access block, versioning, encryption, lifecycle | Added all four to both buckets |
+| CKV_AWS_135 | Hardened instance | EBS optimization not set | Fixed | Set `ebs_optimized = true`, which is free on T3 instances |
 
 ## Skipped: bootstrap
 
@@ -55,7 +56,7 @@ checkov -d . --framework terraform --compact --quiet
 | CKV2_AWS_45 | Config recorder status | Record all supported resources | Same reason | Record everything |
 
 
-## Compute module
+## Skipped: Compute module
 
 | ID | Resource | Finding | Decision | Reason or change |
 |---|---|---|---|---|
